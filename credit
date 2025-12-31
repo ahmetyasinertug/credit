@@ -1,0 +1,95 @@
+#include <math.h
+#include <stdio.h
+
+// kredi kartı no doğru
+// kredi kartı no hangi şirkete
+// kullanıcıya sun
+
+int findNumberLength(long creditNumber);
+void validateCreditNumber(long creditNumber, int count);
+void findCreditProvider(int count, int firstTwoDigit, int isvalid);
+
+int main()
+{
+    long creditNumber;
+    printf("Number: ");
+    scanf("%li", &creditNumber);
+    int count = findNumberLength(creditNumber);
+    validateCreditNumber(creditNumber, count);
+}
+
+void validateCreditNumber(long creditNumber, int count)
+{
+    // Luhns Algorithm
+    int sum = 0;
+    int firstTwoDigit = 0;
+    for (int i = 1; i <= count; i++)
+    {
+
+        int digit = fmod((creditNumber / pow(10, count - i)), 10.0);
+        if (i == 1)
+        {
+            firstTwoDigit += digit * 10;
+        }
+        else if (i == 2)
+        {
+            firstTwoDigit += digit;
+        }
+        if (i % 2 == 0)
+        {
+            sum += digit;
+        }
+        else
+        {
+            if (digit * 2 > 9)
+            {
+                sum += (digit * 2) % 10;
+                digit = (digit * 2) / 10;
+                sum += digit;
+            }
+            else
+            {
+                sum += digit * 2;
+            }
+        }
+    }
+    
+    if (sum % 10 == 0)
+    {
+        findCreditProvider(count, firstTwoDigit, 1);
+    }
+}
+
+int findNumberLength(long creditNumber)
+{
+    int count = 0;
+    while (creditNumber != 0)
+    {
+        creditNumber = creditNumber / 10;
+        count++;
+    }
+    return count;
+}
+
+void findCreditProvider(int count, int firstTwoDigit, int isvalid)
+{
+    if (isvalid == 1)
+    {
+        if (count == 15 && (firstTwoDigit == 34 || firstTwoDigit == 37))
+        {
+            printf("AMEX\n");
+        }
+        else if (count == 16 && 51 <= firstTwoDigit && firstTwoDigit <= 55)
+        {
+            printf("MASTERCARD\n");
+        }
+        else if ((count == 13 || count == 16) && (firstTwoDigit / 10) % 10 == 4)
+        {
+            printf("VISA\n");
+        }
+        else
+        {
+            printf("INVALID\n");
+        }
+    }
+}
